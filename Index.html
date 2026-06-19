@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Tasks</title>
+  <style>
+    :root{
+      --bg: #0b1220;
+      --card: rgba(255,255,255,.06);
+      --card2: rgba(255,255,255,.08);
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.68);
+      --accent: #7c5cff;
+      --accent2: #26d7ff;
+      --good: #21c16b;
+      --danger: #ff4d6d;
+      --shadow: 0 18px 45px rgba(0,0,0,.35);
+      --radius: 18px;
+    }
+
+    *{ box-sizing: border-box; }
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Liberation Sans", sans-serif;
+      background:
+        radial-gradient(1200px 600px at 10% 0%, rgba(124,92,255,.28), transparent 55%),
+        radial-gradient(900px 500px at 90% 10%, rgba(38,215,255,.22), transparent 50%),
+        radial-gradient(700px 450px at 50% 95%, rgba(33,193,107,.18), transparent 55%),
+        var(--bg);
+      color: var(--text);
+    }
+
+    .wrap{
+      width: min(980px, 92vw);
+      margin: 28px auto 48px;
+      display:flex;
+      flex-direction:column;
+      gap: 18px;
+    }
+
+    header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 16px;
+      padding: 16px 18px;
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .title{
+      display:flex;
+      flex-direction:column;
+      gap: 2px;
+    }
+    .title b{
+      font-size: 18px;
+      letter-spacing:.2px;
+    }
+    .title span{
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .scoreBox{
+      display:flex;
+      align-items:center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.20);
+    }
+
+    .scoreLabel{
+      color: var(--muted);
+      font-size: 13px;
+      white-space:nowrap;
+    }
+
+    .score{
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: .2px;
+      line-height: 1;
+      display:flex;
+      align-items:baseline;
+      gap: 2px;
+    }
+    .score small{
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .score.pulse{
+      animation: scorePulse 420ms ease;
+    }
+    @keyframes scorePulse{
+      0%{ transform: scale(1); filter: drop-shadow(0 0 0 rgba(124,92,255,.0)); }
+      35%{ transform: scale(1.12); filter: drop-shadow(0 10px 20px rgba(124,92,255,.35)); }
+      70%{ transform: scale(.98); }
+      100%{ transform: scale(1); filter: drop-shadow(0 0 0 rgba(124,92,255,.0)); }
+    }
+
+    .tasks{
+      display:grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 820px){
+      .tasks{ grid-template-columns: 1fr; }
+    }
+
+    .card{
+      position:relative;
+      padding: 18px 16px 16px;
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.04));
+      border: 1px solid rgba(255,255,255,.10);
+      box-shadow: 0 10px 28px rgba(0,0,0,.25);
+      overflow:hidden;
+      transition: transform .25s ease, opacity .25s ease, border-color .25s ease, background .25s ease, filter .25s ease;
+      min-height: 158px;
+      display:flex;
+      flex-direction:column;
+      gap: 10px;
+    }
+
+    .card::before{
+      content:"";
+      position:absolute;
+      inset:-2px;
+      background: radial-gradient(600px 200px at 20% 0%, rgba(124,92,255,.35), transparent 55%);
+      opacity:.35;
+      pointer-events:none;
+    }
+    .card > *{ position:relative; z-index:1; }
+
+    .card h3{
+      margin:0;
+      font-size: 15px;
+      letter-spacing: .2px;
+      line-height: 1.25;
+    }
+
+    .reward{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+      margin-top:auto;
+    }
+
+    .reward .amt{
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing:.2px;
+      color: rgba(255,255,255,.95);
+    }
+    .reward .amt i{
+      font-style: normal;
+      color: var(--good);
+    }
+
+    .btn{
+      border: 0;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .18s ease, background .22s ease, opacity .22s ease, filter .22s ease;
+      background: linear-gradient(135deg, rgba(124,92,255,.95), rgba(38,215,255,.80));
+      color: #08101f;
+      box-shadow: 0 10px 20px rgba(124,92,255,.22);
+      user-select:none;
+      white-space:nowrap;
+    }
+    .btn:hover{ transform: translateY(-1px); filter: saturate(1.05); }
+    .btn:active{ transform: translateY(0px) scale(.98); }
+
+    .card.done{
+      opacity: .66;
+      filter: grayscale(.08);
+      border-color: rgba(255,255,255,.14);
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.03));
+      transform: translateY(0);
+    }
+
+    .card.done .btn{
+      background: rgba(255,255,255,.10);
+      color: rgba(255,255,255,.45);
+      box-shadow: none;
+      cursor: not-allowed;
+      opacity: .9;
+      transform: none;
+    }
+
+    .btn.fade-out{
+      opacity: .55;
+    }
+
+    .toasts{
+      position: relative;
+      min-height: 46px;
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.18);
+      backdrop-filter: blur(8px);
+      overflow:hidden;
+    }
+
+    .toast{
+      display:flex;
+      align-items:center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(33,193,107,.14);
+      border: 1px solid rgba(33,193,107,.28);
+      color: rgba(255,255,255,.92);
+      width: fit-content;
+      max-width: 100%;
+      transform: translateY(16px);
+      opacity: 0;
+      animation: toastIn 420ms ease forwards;
+    }
+
+    @keyframes toastIn{
+      0% { opacity: 0; transform: translateY(20px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .toast .dot{
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--good);
+      box-shadow: 0 0 0 6px rgba(33,193,107,.18);
+    }
+    .toast span{
+      font-weight: 800;
+      letter-spacing:.2px;
+      white-space:nowrap;
+    }
+
+    .toasts.fade-out .toast{
+      animation: toastOut 320ms ease forwards;
+    }
+    @keyframes toastOut{
+      0%{ opacity:1; transform: translateY(0); }
+      100%{ opacity:0; transform: translateY(14px); }
+    }
+
+    /* Bottom */
+    .bottom{
+      display:flex;
+      justify-content:center;
+      margin-top: 8px;
+    }
+    .resetBtn{
+      width: min(420px, 100%);
+      border: 1px solid rgba(255,255,255,.12);
+      background: linear-gradient(135deg, rgba(255,255,255,.08), rgba(255,255,255,.04));
+      color: rgba(255,255,255,.92);
+      border-radius: 16px;
+      padding: 14px 16px;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform .18s ease, border-color .22s ease, background .22s ease;
+      box-shadow: 0 14px 26px rgba(0,0,0,.25);
+    }
+    .resetBtn:hover{ transform: translateY(-1px); border-color: rgba(255,255,255,.20); }
+    .resetBtn:active{ transform: translateY(0) scale(.99); }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce){
+      .score.pulse, .toast{ animation: none !important; }
+      .card, .btn{ transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="title">
+        <b>Daily Tasks</b>
+        <span>3 задания на сегодня</span>
+      </div>
+
+      <div class="scoreBox" aria-label="Очки">
+        <div class="scoreLabel">Очки</div>
+        <div class="score" id="scoreEl">0<small> pts</small></div>
+    </header>
+
+    <main class="tasks" id="tasksEl" aria-label="Задания"></main>
+
+    <section class="toasts" id="toastsEl" aria-live="polite" aria-atomic="true">
+      <!-- toasts inserted by JS -->
+    </section>
+
+    <div class="bottom">
+      <button class="resetBtn" id="resetBtn" type="button">Новый день</button>
+    </div>
+
+  <script>
+    const ALL_TASKS = [
+      { id: 1, title: "Сделать 20 минут фокус-работы", reward: 10, done: false },
+      { id: 2, title: "Прогулка 30 минут на свежем воздухе", reward: 15, done: false },
+      { id: 3, title: "Убрать рабочее место на 5 минут", reward: 8,  done: false },
+      { id: 4, title: "Прочитать 10 страниц книги или статьи", reward: 20, done: false },
+      { id: 5, title: "Выписать 3 главные задачи дня", reward: 12, done: false },
+      { id: 6, title: "Сделать зарядку 7 минут", reward: 6,  done: false },
+      { id: 7, title: "Отправить одно полезное сообщение/письмо", reward: 18, done: false },
+    ];
+
+    const state = {
+      points: 0,
+      dailyTasks: [],
+      toastTimer: null
+    };
+
+    const $scoreEl = document.getElementById('scoreEl');
+    const $tasksEl = document.getElementById('tasksEl');
+    const $toastsEl = document.getElementById('toastsEl');
+    const $resetBtn = document.getElementById('resetBtn');
+
+    // ========== Утилиты ==========
+    function shuffleArray(arr) {
+      // Fisher–Yates
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function pickDailyTasks() {
+
+      const picked = shuffleArray(ALL_TASKS).slice(0, 3);
+
+      // Глубокая копия с полем done (чтобы состояние не ломало шаблоны)
+      return picked.map(t => ({ ...t }));
+    }
+
+    function renderTasks() {
+      $tasksEl.innerHTML = '';
+
+      state.dailyTasks.forEach(task => {
+        const card = document.createElement('article');
+        card.className = 'card' + (task.done ? ' done' : '');
+        card.dataset.taskId = String(task.id);
+
+        const h3 = document.createElement('h3');
+        h3.textContent = task.title;
+
+        const rewardRow = document.createElement('div');
+        rewardRow.className = 'reward';
+
+        const amt = document.createElement('div');
+        amt.className = 'amt';
+        amt.innerHTML = `<i>+${task.reward}</i>`;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn';
+        btn.textContent = task.done ? 'Готово' : 'Выполнить';
+        btn.disabled = !!task.done;
+        if (task.done) btn.classList.add('fade-out');
+
+        btn.addEventListener('click', () => {
+          if (task.done) return;
+
+          task.done = true;
+
+          // начисление очков
+          addPoints(task.reward);
+
+          // визуальные обновления карточки
+          card.classList.add('done');
+          btn.disabled = true;
+          btn.textContent = 'Готово';
+          btn.classList.add('fade-out');
+          showToast("Задание выполнено");
+        });
+
+        rewardRow.appendChild(amt);
+        rewardRow.appendChild(btn);
+
+        card.appendChild(h3);
+        card.appendChild(rewardRow);
+
+        $tasksEl.appendChild(card);
+      });
+    }
+
+    function addPoints(delta) {
+      state.points += delta;
+
+      $scoreEl.classList.remove('pulse');
+      void $scoreEl.offsetWidth;
+      $scoreEl.classList.add('pulse');
+
+      $scoreEl.childNodes[0].nodeValue = String(state.points);
+
+      window.clearTimeout(state._scorePulseTimer);
+      state._scorePulseTimer = window.setTimeout(() => {
+        $scoreEl.classList.remove('pulse');
+      }, 450);
+    }
+
+    function showToast(text) {
+      if (state.toastTimer) {
+        clearTimeout(state.toastTimer);
+        state.toastTimer = null;
+      }
+
+      $toastsEl.innerHTML = '';
+
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.innerHTML = `<div class="dot"></div><span>${text}</span>`;
+
+      $toastsEl.appendChild(toast);
+
+      state.toastTimer = window.setTimeout(() => {
+        // плавное исчезновение
+        $toastsEl.classList.add('fade-out');
+        window.setTimeout(() => {
+          $toastsEl.classList.remove('fade-out');
+          $toastsEl.innerHTML = '';
+        }, 340);
+      }, 1400);
+    }
+
+    function clearToastWithFade() {
+      if (!$toastsEl.firstElementChild) return;
+
+      if (state.toastTimer) {
+        clearTimeout(state.toastTimer);
+        state.toastTimer = null;
+      }
+
+      $toastsEl.classList.add('fade-out');
+      window.setTimeout(() => {
+        $toastsEl.classList.remove('fade-out');
+        $toastsEl.innerHTML = '';
+      }, 330);
+    }
+
+    // ========== Сброс дня ==========
+    function resetDay() {
+      // 1) очки в 0
+      state.points = 0;
+      $scoreEl.classList.remove('pulse');
+      $scoreEl.childNodes[0].nodeValue = '0';
+
+      clearToastWithFade();
+
+      state.dailyTasks.forEach(t => t.done = false);
+
+      renderTasks();
+    }
+
+    // ========== Init ==========
+    function init() {
+      state.dailyTasks = pickDailyTasks();
+      renderTasks();
+
+      $resetBtn.addEventListener('click', resetDay);
+    }
+
+    init();
+  </script>
+</body>
+</html>
